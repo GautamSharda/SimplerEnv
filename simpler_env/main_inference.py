@@ -53,8 +53,34 @@ if __name__ == "__main__":
                 init_rng=args.octo_init_rng,
                 action_scale=args.action_scale,
             )
+    elif args.policy_model == "1xwm":
+        from simpler_env.policies.one_xwm.one_xwm_server_model import OneXWMServerInference
+
+        model = OneXWMServerInference(
+            server_url=args.wm_server_url,
+            timeout_s=args.wm_server_timeout_s,
+            retries=args.wm_server_retries,
+            policy_setup=args.policy_setup,
+            action_scale=args.action_scale,
+        )
+    elif args.policy_model in {"1xwm-local", "one_xwm"}:
+        # Optional direct path if you intentionally install torch into simpler_env.
+        from simpler_env.policies.one_xwm.one_xwm_model import OneXWMInference
+
+        model = OneXWMInference(
+            ckpt_path=args.ckpt_path,
+            policy_setup=args.policy_setup,
+            action_scale=args.action_scale,
+            image_size=args.wm_image_size,
+            history_len=args.wm_history_len,
+            latent_dim=args.wm_latent_dim,
+            depth_model_name=args.wm_depth_model_name,
+            device=args.wm_device,
+            cosmos_repo_root=args.wm_cosmos_repo_root,
+            enable_cosmos=not args.wm_disable_cosmos,
+        )
     else:
-        raise NotImplementedError()
+        raise NotImplementedError(f"Unsupported --policy-model: {args.policy_model}")
 
     # run real-to-sim evaluation
     success_arr = maniskill2_evaluator(model, args)

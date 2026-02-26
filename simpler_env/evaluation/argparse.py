@@ -18,13 +18,13 @@ def get_args():
         "--policy-model",
         type=str,
         default="rt1",
-        help="Policy model type; e.g., 'rt1', 'octo-base', 'octo-small'",
+        help="Policy model type; e.g., rt1, octo-base, octo-small, 1xwm, 1xwm-local",
     )
     parser.add_argument(
         "--policy-setup",
         type=str,
         default="google_robot",
-        help="Policy model setup; e.g., 'google_robot', 'widowx_bridge'",
+        help="Policy model setup; e.g., google_robot, widowx_bridge",
     )
     parser.add_argument("--ckpt-path", type=str, default=None)
     parser.add_argument("--env-name", type=str, required=True)
@@ -104,15 +104,44 @@ def get_args():
         "--additional-env-build-kwargs",
         nargs="+",
         action=DictAction,
-        help="Additional env build kwargs in xxx=yyy format. If the value "
-        'is a list, it should be like key="[a,b]" or key=a,b '
-        'It also allows nested list/tuple values, e.g. key="[(a,b),(c,d)]" '
-        "Note that the quotation marks are necessary and that no white space "
-        "is allowed.",
+        help=(
+            "Additional env build kwargs in xxx=yyy format. If the value "
+            "is a list, it should be like key=\"[a,b]\" or key=a,b "
+            "It also allows nested list/tuple values, e.g. key=\"[(a,b),(c,d)]\" "
+            "Note that the quotation marks are necessary and that no white space is allowed."
+        ),
     )
     parser.add_argument("--logging-dir", type=str, default="./results")
     parser.add_argument("--tf-memory-limit", type=int, default=3072, help="Tensorflow memory limit")
     parser.add_argument("--octo-init-rng", type=int, default=0, help="Octo init rng seed")
+
+    # 1xwm server knobs (default path)
+    parser.add_argument("--wm-server-url", type=str, default="http://127.0.0.1:8012", help="1xwm runtime server URL")
+    parser.add_argument("--wm-server-timeout-s", type=float, default=30.0, help="HTTP timeout in seconds for 1xwm server")
+    parser.add_argument("--wm-server-retries", type=int, default=2, help="HTTP retry count for 1xwm server")
+
+    # 1xwm local knobs (optional path)
+    parser.add_argument("--wm-device", type=str, default="cuda", help="Device for 1xwm local policy; e.g., cuda or cpu")
+    parser.add_argument("--wm-image-size", type=int, default=256, help="Square image size fed to 1xwm local policy")
+    parser.add_argument("--wm-history-len", type=int, default=2, help="Number of past frames used by 1xwm local policy")
+    parser.add_argument("--wm-latent-dim", type=int, default=512, help="Latent token dimension in 1xwm local policy")
+    parser.add_argument(
+        "--wm-depth-model-name",
+        type=str,
+        default="depth-anything/Depth-Anything-V2-Small-hf",
+        help="Hugging Face model name for Depth Anything V2",
+    )
+    parser.add_argument(
+        "--wm-cosmos-repo-root",
+        type=str,
+        default=None,
+        help="Repo root containing third_party/cosmos-predict2.5; default auto-detect",
+    )
+    parser.add_argument(
+        "--wm-disable-cosmos",
+        action="store_true",
+        help="Disable cosmos import path and run fallback patch encoder only",
+    )
 
     args = parser.parse_args()
 
